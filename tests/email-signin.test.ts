@@ -69,7 +69,7 @@ test("HTML and plain text email carry identical credentials, an explicit link an
     const instructions = part.slice(part.indexOf(token) + token.length);
     assert.match(
       instructions,
-      /If the link doesn’t work[\s\S]+Log in[\s\S]+Email me a sign-in link[\s\S]+Enter a sign-in code[\s\S]+Confirm sign-in/,
+      /If the link doesn’t work, use this sign in code[\s\S]+Log in[\s\S]+Email me a sign-in link[\s\S]+Enter a sign-in code[\s\S]+Confirm sign-in/,
     );
     assert.ok(
       instructions.indexOf(grouped) >
@@ -129,6 +129,16 @@ test("Azure mail submission preserves both formats and reports acceptance and pr
     plainText: body.text,
     html: body.html,
   });
+  const [logo] = message.attachments ?? [];
+  assert.ok(
+    logo?.contentId && body.html.includes(`src="cid:${logo.contentId}"`),
+  );
+  assert.equal(logo.contentType, "image/png");
+  assert.ok(
+    Buffer.from(logo.contentInBase64, "base64")
+      .subarray(1, 4)
+      .equals(Buffer.from("PNG")),
+  );
   status = "Failed";
   await assert.rejects(
     sendEmail(
@@ -240,11 +250,13 @@ test("only a committed first signature queues a private, retryable receipt", asy
     assert.match(subject, /signature is confirmed/);
     for (const part of [text, html!]) {
       assert.match(part, /signature has been added/);
+      assert.doesNotMatch(part, /sign again|subscription to updates|&nearr;/i);
       assert.ok(
         !part.includes(profile.name) &&
           !part.includes("alternate@example.test"),
       );
     }
+    assert.match(html!, />See the signature map<\/a>/);
     operations.push(key);
     if (reject) throw Error("synthetic delivery error");
     return { id: "accepted" };

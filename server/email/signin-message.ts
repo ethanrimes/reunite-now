@@ -29,7 +29,7 @@ export function signInMessage(url: string, manualUrl: string, code: string) {
     "Below “Email me a sign-in link”, select “Enter a sign-in code”.",
     "Paste the code below and select “Confirm sign-in”.",
   ];
-  const fallback = "If the link doesn’t work, use your code instead";
+  const fallback = "If the link doesn’t work, use this sign in code";
   const shortcut = "Open the code-entry page directly";
   const help = `Keep your link and code private. If you need help, contact ${maintainerEmail}.`;
   const ignore = "If you did not request this email, you can ignore it.";
