@@ -66,6 +66,15 @@ test("HTML and plain text email carry identical credentials, an explicit link an
   for (const part of [text, html]) {
     assert.ok(part.includes(grouped));
     assert.match(part, /15 minutes/);
+    const instructions = part.slice(part.indexOf(token) + token.length);
+    assert.match(
+      instructions,
+      /If the link doesn’t work[\s\S]+Log in[\s\S]+Email me a sign-in link[\s\S]+Enter a sign-in code[\s\S]+Confirm sign-in/,
+    );
+    assert.ok(
+      instructions.indexOf(grouped) >
+        instructions.indexOf("Enter a sign-in code"),
+    );
   }
   assert.ok(text.includes(url) && text.includes(manual));
   const targets = [...html.matchAll(/href="([^"]+)"/g)].map((m) =>
