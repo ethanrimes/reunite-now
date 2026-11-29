@@ -385,6 +385,27 @@ test("email sign-in server, end to end", { timeout: 100000 }, async (t) => {
       secrets.push(token, devCode);
       return { url, code: devCode, ref, token };
     }
+    // Break the fixture log path before any request can queue a background mkdir.
+    await t.test(
+      "pre-deployment links work without a reference even when diagnostic storage fails",
+      async () => {
+        await rename(logs, logs + "-saved");
+        await writeFile(logs, "simulate an unavailable directory");
+        try {
+          assert.equal((await post("verify", { token: legacy })).status, 200);
+          for (
+            let i = 0;
+            i < 50 && !stderr.includes("diagnostics unavailable");
+            i++
+          )
+            await delay(20);
+          assert.match(stderr, /diagnostics unavailable/);
+        } finally {
+          await rm(logs);
+          await rename(logs + "-saved", logs);
+        }
+      },
+    );
     let firstRef = "";
     await t.test(
       "link scanners cannot redeem links; stripped fragments recover with a code on another device",
@@ -410,26 +431,6 @@ test("email sign-in server, end to end", { timeout: 100000 }, async (t) => {
         assert.equal(me.user.email, "new@example.test");
         assert.equal(me.profile, null);
         assert.equal((await post("verify", { token })).status, 400);
-      },
-    );
-    await t.test(
-      "pre-deployment links work without a reference even when diagnostic storage fails",
-      async () => {
-        await rename(logs, logs + "-saved");
-        await writeFile(logs, "simulate an unavailable directory");
-        try {
-          assert.equal((await post("verify", { token: legacy })).status, 200);
-          for (
-            let i = 0;
-            i < 50 && !stderr.includes("diagnostics unavailable");
-            i++
-          )
-            await delay(20);
-          assert.match(stderr, /diagnostics unavailable/);
-        } finally {
-          await rm(logs);
-          await rename(logs + "-saved", logs);
-        }
       },
     );
     await t.test(
