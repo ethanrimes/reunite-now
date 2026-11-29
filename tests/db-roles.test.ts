@@ -35,6 +35,7 @@ test("regional runtime and reader logins enforce their privileges", async (t) =>
       "sessions",
       "stories",
       "profiles",
+      "signature_receipts",
       "reminder_deliveries",
       "reminder_recipient_deliveries",
       ...(region === "eu" ? ["account_moves"] : []),

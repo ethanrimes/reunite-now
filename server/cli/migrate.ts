@@ -40,6 +40,9 @@ try {
             "GRANT SELECT, INSERT ON public.oauth_identities, public.users, public.sessions, public.login_tokens, public.profiles, public.stories, public.reminder_deliveries, public.reminder_recipient_deliveries TO rn_runtime",
           );
           await q.query(
+            "GRANT SELECT, INSERT, DELETE, UPDATE (first_attempt_at, next_attempt_at) ON public.signature_receipts TO rn_runtime",
+          );
+          await q.query(
             "GRANT DELETE ON public.users, public.sessions, public.login_tokens, public.stories TO rn_runtime",
           );
           await q.query(
