@@ -392,7 +392,7 @@ export function Verify() {
 type DraftCase = Omit<VisaCase, "category"> & {
   category: VisaCase["category"] | "";
 };
-type ProfileForm = Omit<Profile, "cases" | "legalStatus"> & {
+type ProfileForm = Omit<Profile, "cases" | "legalStatus" | "signed"> & {
   cases: DraftCase[];
   legalStatus: Profile["legalStatus"] | "";
 };
@@ -405,7 +405,6 @@ const emptyProfile = {
   district: "",
   politicalAffiliation: "",
   personallyInvolved: true,
-  signed: false,
   publicConsent: false,
   listSignature: false,
   adultConsent: false,
@@ -1243,7 +1242,12 @@ export function Account() {
       };
       const section = tab as ProfileSection;
       const payload = signing
-        ? values
+        ? {
+            ...values,
+            signed: true,
+            reminders: form.personallyInvolved && form.reminders,
+            reminderEmails: form.personallyInvolved ? form.reminderEmails : [],
+          }
         : Object.fromEntries(
             profileSections[section].map((key) => [key, values[key]]),
           );
@@ -1698,17 +1702,6 @@ export function Account() {
                     <input
                       type="checkbox"
                       required
-                      checked={form.signed}
-                      onChange={(e) => set("signed", e.target.checked)}
-                    />
-                    <span>
-                      {t("I am signing this petition with my real name. *")}
-                    </span>
-                  </label>
-                  <label className="checkbox">
-                    <input
-                      type="checkbox"
-                      required
                       checked={form.publicConsent}
                       onChange={(e) => set("publicConsent", e.target.checked)}
                     />
@@ -1759,7 +1752,9 @@ export function Account() {
               </label>
             </section>
           )}
-          {(signing || tab === "settings") && (
+          {(signing
+            ? form.personallyInvolved
+            : tab === "settings" && me.profile?.personallyInvolved) && (
             <section className="account-section consent-section">
               <h2>{t("Email reminders")}</h2>
               <label className="checkbox">
