@@ -5819,10 +5819,10 @@
     "pt": "Hospedagem, acesso e retenção",
     "tl": "Pagho-host, access at pagpapanatili"
   },
-  "I explicitly consent to storing my political affiliation and showing it publicly with my name. I can withdraw this choice here at any time.": {
-    "es": "Doy mi consentimiento explícito para guardar mi afiliación política y mostrarla públicamente con mi nombre. Puedo retirarlo aquí en cualquier momento.",
-    "pt": "Consinto expressamente em armazenar minha filiação política e publicá-la com meu nome. Posso retirar esse consentimento aqui a qualquer momento.",
-    "tl": "Tahasang pumapayag akong itago ang aking partidong politikal at ipakita ito sa publiko kasama ng aking pangalan. Maaari kong bawiin ito rito anumang oras."
+  "Check this box if you wish to share your political affiliation. It is shown only in group totals, never next to your name. (optional)": {
+    "es": "Marca esta casilla si deseas compartir tu afiliación política. Solo se muestra en los totales por grupo, nunca junto a tu nombre. (opcional)",
+    "pt": "Marque esta caixa se quiser informar sua filiação política. Ela aparece apenas nos totais por grupo, nunca ao lado do seu nome. (opcional)",
+    "tl": "Lagyan ng tsek ang kahong ito kung nais mong ibahagi ang iyong partidong politikal. Sa kabuuang bilang ng bawat grupo lamang ito makikita, hindi kailanman katabi ng iyong pangalan. (opsyonal)"
   },
   "To delete your own data, open Account → Configuration → Delete account. You can do this yourself without emailing us.": {
     "es": "Para borrar tus datos, abre Cuenta → Configuración → Eliminar cuenta. Puedes hacerlo sin enviarnos un correo.",

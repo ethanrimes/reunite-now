@@ -9,6 +9,7 @@ import {
   NavLink,
   Link,
   useLocation,
+  useMatch,
 } from "react-router-dom";
 import { ArrowUpRight, MoveUpRight } from "lucide-react";
 import { DataProvider, useData } from "./app/api";
@@ -60,6 +61,7 @@ function PreviewGate() {
 function App() {
   useLanguage();
   const location = useLocation();
+  const thankYou = useMatch("/thank-you");
   const { me, error, config } = useData();
   useEffect(() => {
     if (location.pathname === "/account" && location.hash) {
@@ -135,10 +137,12 @@ function App() {
                 <Link className="login-link" to="/login">
                   {t("Log in")}
                 </Link>
-                <Link className="button small" to="/login?intent=sign">
-                  {t("Sign the petition ")}
-                  <ArrowUpRight size={15} />
-                </Link>
+                {!thankYou && (
+                  <Link className="button small" to="/login?intent=sign">
+                    {t("Sign the petition ")}
+                    <ArrowUpRight size={15} />
+                  </Link>
+                )}
               </>
             )}
           </div>
@@ -235,10 +239,12 @@ function App() {
           <p>
             {t("For transparent, accountable")} {t("visa processing.")}
           </p>
-          <Link to="/login?intent=sign" className="footer-cta">
-            {t("Sign the petition ")}
-            <MoveUpRight />
-          </Link>
+          {!thankYou && (
+            <Link to="/login?intent=sign" className="footer-cta">
+              {t("Sign the petition ")}
+              <MoveUpRight />
+            </Link>
+          )}
         </div>
         <div className="footer-bottom">
           <span>

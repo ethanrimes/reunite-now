@@ -1049,7 +1049,7 @@ export function ThankYou() {
   return (
     <div className="page-shell narrow">
       <PageIntro
-        eyebrow={t("SIGN THE PETITION")}
+        eyebrow={t("REUNITE NOW")}
         title={t("Thank you for signing.")}
         text={t(
           "Your signature has been added. You can now share how visa delays have affected you and your family.",
@@ -1444,7 +1444,7 @@ export function Account() {
                 </Field>
                 {form.legalStatus === "US citizen" && (
                   <div>
-                    <label className="check-row">
+                    <label className="check-row affiliation-opt-in">
                       <input
                         type="checkbox"
                         checked={!!form.affiliationConsent}
@@ -1461,7 +1461,7 @@ export function Account() {
                       />
                       <span>
                         {t(
-                          "I explicitly consent to storing my political affiliation and showing it publicly with my name. I can withdraw this choice here at any time.",
+                          "Check this box if you wish to share your political affiliation. It is shown only in group totals, never next to your name. (optional)",
                         )}
                       </span>
                     </label>

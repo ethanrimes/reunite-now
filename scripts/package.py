@@ -12,7 +12,7 @@ shutil.copytree(root/"server"/"data", stage/"server"/"data")
 # Install the locked Linux production dependencies, including sharp's native decoder.
 for name in ['package.json', 'package-lock.json']:
  shutil.copy2(root/name, stage/name)
-subprocess.run(['npm','ci','--omit=dev','--include=optional','--ignore-scripts','--os=linux','--cpu=x64','--libc=glibc','--no-audit','--no-fund'], cwd=stage, check=True)
+subprocess.run([shutil.which('npm') or 'npm','ci','--omit=dev','--include=optional','--ignore-scripts','--os=linux','--cpu=x64','--libc=glibc','--no-audit','--no-fund'], cwd=stage, check=True)
 if not (stage/'node_modules/@img/sharp-linux-x64').is_dir():
  raise RuntimeError('The Linux image decoder is missing')
 archive=root/'work'/'reunite-now.zip'

@@ -312,6 +312,19 @@
   color: #234150;
   border: 1px solid #93aeb9;
 }
+.affiliation-opt-in {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.map-legend i.map-ramp {
+  width: 4.5rem;
+}
+[dir="rtl"] .map-ramp {
+  transform: scaleX(-1);
+}
 .map-reset {
   position: absolute;
   z-index: 450;

@@ -20,6 +20,17 @@ import {
   snapshotCache,
 } from "../client/src/app/snapshot-cache";
 import type { PublicProfile } from "../shared/schema";
+import { signatureColor } from "../client/src/features/maps/signature-colors";
+
+test("signature shading distinguishes low counts despite an outlier and reserves a neutral zero", () => {
+  const colors = Array.from({ length: 10 }, (_, count) =>
+    signatureColor(count, 1000),
+  );
+  assert.equal(new Set(colors).size, colors.length);
+  assert.equal(signatureColor(0, 0), colors[0]);
+  assert.equal(signatureColor(1, 1), signatureColor(1000, 1000));
+  assert.notEqual(signatureColor(1, 1), colors[0]);
+});
 
 test("public snapshots share pending and successful reads, retry failures, and expire", async () => {
   let calls = 0;

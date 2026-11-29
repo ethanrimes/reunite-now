@@ -1163,7 +1163,7 @@
   "Select a territory to see its representative in Congress.": "選擇屬地即可查看其國會代表。",
   "GitHub profile for {handle}": "{handle} 的 GitHub 個人檔案",
   "Hosting, access and retention": "託管、存取與保留",
-  "I explicitly consent to storing my political affiliation and showing it publicly with my name. I can withdraw this choice here at any time.": "我明確同意儲存我的政治立場並與姓名一同公開。我可以隨時在此撤回同意。",
+  "Check this box if you wish to share your political affiliation. It is shown only in group totals, never next to your name. (optional)": "如果您願意分享您的政黨傾向，請勾選此方塊。這項資訊只會納入分組統計，不會與您的姓名一同顯示。（選填）",
   "To delete your own data, open Account → Configuration → Delete account. You can do this yourself without emailing us.": "要自行刪除資料，請前往帳戶 → 設定 → 刪除帳戶。無需寄送電郵。",
   "We use your consent to publish the petition and optional stories. You can withdraw it at any time. Where applicable, you can also request access, correction, erasure, restriction or portability and complain to your local data protection authority.": "我們依據您的同意發布連署與自願分享的故事。您可隨時撤回同意。在適用情況下，您亦可要求存取、更正、刪除、限制處理或移轉資料，並向當地資料保護機關申訴。",
   "After a region change, a backup may remain in the previous region. Azure’s recovery window is seven days, though backup files may persist longer. We reapply deletions before restoring service. Others may retain copies of public submissions, and email providers may keep delivery records.": "變更地區後，原地區可能仍保有備份。Azure 的資料復原期限為七天，但備份檔案可能保留更久。我們會在恢復服務前重新執行刪除作業。他人可能保留公開投稿的副本，電子郵件服務商也可能保留投遞紀錄。",

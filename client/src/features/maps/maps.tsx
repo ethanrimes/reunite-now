@@ -1,4 +1,9 @@
 import { SignatureNavigation } from "./signature-navigation";
+import {
+  emptyRegionColor,
+  signatureColor,
+  signatureGradient,
+} from "./signature-colors";
 import { MemberVotes } from "../policy/legislation";
 import { t, number } from "../../i18n/i18n";
 import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
@@ -55,7 +60,7 @@ type Region = {
   reps?: Rep[];
 };
 const palette = [
-  "#f7f5ed",
+  emptyRegionColor,
   "#abc7df",
   "#739fc4",
   "#477fae",
@@ -257,11 +262,13 @@ function GeoMap({
             reps: [],
           };
         const fill = (r: Region) =>
-          value(r)
-            ? palette[
-                Math.min(5, Math.max(1, Math.ceil((value(r)! / max) * 5)))
-              ]
-            : palette[0];
+          measure === "signatures"
+            ? signatureColor(r.count, max)
+            : value(r)
+              ? palette[
+                  Math.min(5, Math.max(1, Math.ceil((value(r)! / max) * 5)))
+                ]
+              : palette[0];
         const tooltip = (r: Region) => {
           const tip = document.createElement("div");
           const title = document.createElement("strong");
@@ -400,9 +407,14 @@ function GeoMap({
       </button>
       <div className="map-legend">
         <span>{shade === "median" ? t("No data") : "0"}</span>
-        {palette.map((c) => (
-          <i key={c} style={{ background: c }} />
-        ))}
+        {measure === "signatures" ? (
+          <>
+            <i style={{ background: emptyRegionColor }} />
+            <i className="map-ramp" style={{ background: signatureGradient }} />
+          </>
+        ) : (
+          palette.map((c) => <i key={c} style={{ background: c }} />)
+        )}
         <span>
           {shade === "median"
             ? t("Longer wait")
