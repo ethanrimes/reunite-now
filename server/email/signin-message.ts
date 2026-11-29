@@ -1,5 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { maintainerEmail } from "../../shared/feedback";
+import { emailButton, emailLayout, escapeHtml } from "./layout";
+
+export const signInSubject = "Your Reunite Now sign-in code";
 
 const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 export const newSignInCode = () =>
@@ -19,12 +22,6 @@ export function tokenFromCode(code: string) {
 
 export function signInMessage(url: string, manualUrl: string, code: string) {
   const grouped = code.match(/.{4}/g)!.join("-");
-  const escape = (value: string) =>
-    value
-      .replace(/&/g, "&amp;")
-      .replace(/"/g, "&quot;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
   const timing =
     "The link and code expire in 15 minutes. Use either one to sign in once.";
   const fallback =
@@ -43,6 +40,18 @@ export function signInMessage(url: string, manualUrl: string, code: string) {
       help,
       ignore,
     ].join("\n\n"),
-    html: `<p><a href="${escape(url)}">Sign in to Reunite Now</a></p><p>${timing}</p><p>${fallback}</p><p><strong>${grouped}</strong></p><p><a href="${escape(manualUrl)}">Enter the code</a> or open the Reunite Now sign-in page in your browser.</p><p>You can also copy the full URL into your browser:</p><p>${escape(url)}</p><p>${help}</p><p>${ignore}</p>`,
+    html: emailLayout(
+      "SECURE SIGN-IN",
+      "Your one-time sign-in code",
+      "Use the code or link to sign in within 15 minutes.",
+      `<p>Enter this code on the sign-in page:</p>
+<div style="padding:16px;background:#edf4f6;border-left:4px solid #347087;font:bold 19px/1.5 Consolas,monospace;color:#163d50">${escapeHtml(grouped)}</div>
+<p>Prefer a link? ${timing}</p>
+<p>${emailButton(url, "Sign in to Reunite Now")}</p>
+<p style="font-size:14px">If the link doesn&rsquo;t open, <a style="color:#175675" href="${escapeHtml(manualUrl)}">enter the code</a> or copy the full sign-in URL into your browser:</p>
+<p style="font-size:13px;overflow-wrap:anywhere;word-break:break-all">${escapeHtml(url)}</p>
+<p style="font-size:13px">${escapeHtml(help)}</p>`,
+      ignore,
+    ),
   };
 }

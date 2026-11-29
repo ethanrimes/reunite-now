@@ -40,6 +40,7 @@ const accountTables = [
   ["users", "id"],
   ["oauth_identities", "user_id"],
   ["profiles", "user_id"],
+  ["signature_receipts", "user_id"],
   ["stories", "user_id"],
   ["sessions", "user_id"],
   ["reminder_deliveries", "user_id"],
