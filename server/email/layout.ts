@@ -16,6 +16,7 @@ export const escapeHtml = (value: string) =>
     .replaceAll(">", "&gt;");
 
 export const emailLogoId = "email-logo@visatransparencypetition.org";
+export const emailSignOff = "— Ethan at the Visa Transparency Petition";
 
 export function emailButton(url: string, label: string) {
   return `<a href="${escapeHtml(url)}" style="display:inline-block;background:${emailTheme.accent};border:14px solid ${emailTheme.accent};border-left-width:22px;border-right-width:22px;border-radius:6px;color:#ffffff;font:600 16px/1.2 ${emailTheme.font};text-decoration:none">${escapeHtml(label)}</a>`;
@@ -39,7 +40,8 @@ export function emailLayout(
 <tr><td style="padding:26px 24px;color:${ink};font:16px/1.6 ${font}">
 <p style="margin:0 0 8px;color:${accent};font:600 12px ${font};letter-spacing:0.5px">${escapeHtml(category)}</p>
 <h1 style="margin:0 0 16px;color:${ink};font:600 32px/1.12 ${font};letter-spacing:-1px">${escapeHtml(title)}</h1>
-${body}</td></tr>
+${body}
+<p style="margin:24px 0 0;color:${ink};font:16px/1.5 ${font}">${escapeHtml(emailSignOff)}</p></td></tr>
 ${footer ? `<tr><td style="padding:16px 24px;background:${cream};border-top:1px solid ${line};color:${muted};font:13px/1.5 ${font}">${escapeHtml(footer)}</td></tr>` : ""}
 </table></td></tr></table></body></html>`;
 }

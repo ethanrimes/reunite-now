@@ -1,6 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import { maintainerEmail } from "../../shared/feedback";
-import { emailButton, emailLayout, emailTheme, escapeHtml } from "./layout";
+import {
+  emailButton,
+  emailLayout,
+  emailSignOff,
+  emailTheme,
+  escapeHtml,
+} from "./layout";
 
 export const signInSubject = "Your Reunite Now sign-in link";
 
@@ -43,6 +49,7 @@ export function signInMessage(url: string, manualUrl: string, code: string) {
       grouped,
       `${shortcut}: ${manualUrl}`,
       help,
+      emailSignOff,
       ignore,
     ].join("\n\n"),
     html: emailLayout(

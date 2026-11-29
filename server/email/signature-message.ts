@@ -1,4 +1,4 @@
-import { emailButton, emailLayout } from "./layout";
+import { emailButton, emailLayout, emailSignOff } from "./layout";
 
 export const signatureSubject =
   "Your Reunite Now petition signature is confirmed";
@@ -9,7 +9,12 @@ export function signatureMessage(appUrl: string) {
     "Your signature has been added to the Reunite Now petition for transparent U.S. visa processing.";
   const url = new URL("/coverage", appUrl).href;
   return {
-    text: [title, confirmation, `See the signature map: ${url}`].join("\n\n"),
+    text: [
+      title,
+      confirmation,
+      `See the signature map: ${url}`,
+      emailSignOff,
+    ].join("\n\n"),
     html: emailLayout(
       "PETITION CONFIRMATION",
       title,
