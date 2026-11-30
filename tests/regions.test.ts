@@ -149,6 +149,7 @@ test("two regional databases preserve sessions, visibility, private records and 
   for (const [table, key, value] of [
     ["users", "id", a.id],
     ["profiles", "user_id", a.id],
+    ["signature_receipts", "user_id", a.id],
     ["stories", "user_id", a.id],
     ["sessions", "user_id", a.id],
     ["login_tokens", "email", euEmail],

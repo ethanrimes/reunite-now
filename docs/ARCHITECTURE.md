@@ -216,6 +216,8 @@ An account move takes an exclusive PostgreSQL advisory lock. A journal in Sweden
 
 ## Build, release and check
 
+The first successful signature queues a confirmation for the signer's verified account email in the same transaction. Edits and legacy signatures do not queue mail. Each mail-enabled web process checks the private regional queue every 15 seconds. Failed submissions retry after five minutes using the same Azure operation ID. Rows still pending 23 hours after the first attempt need manual delivery reconciliation before resending. The queue moves with the account and is deleted with it; it does not store a second copy of the address. Run the normal schema migration and role grants in both regions before deploying this worker.
+
 From the repository root, run `npm ci`, `npm run build` and `npm test`. Use `npm run dev` for the local frontend and API. Run `npm run test:integration` against a disposable local API. GitHub Actions also exercises moves between two PostgreSQL databases. See the [CI workflow](../.github/workflows/ci.yml) for the services and environment.
 
 Package the verified build once with `python3 scripts/package.py`. Deploy that same `work/reunite-now.zip` to both App Services. The US target is `reunite-now-9a04` in `reunite-now-rg`. The Swedish target is `reunite-now-eu-9a04` in `reunite-now-eu-rg`. In restricted mode the release job runs migrations and the historical photo cleanup before the web apps restart. Legacy deployments and embedded local development still bootstrap at startup. Allow time for startup before checking the public build.

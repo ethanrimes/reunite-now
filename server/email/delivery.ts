@@ -1,6 +1,8 @@
 import { EmailClient } from "@azure/communication-email";
 import { DefaultAzureCredential } from "@azure/identity";
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { emailLogoId } from "./layout";
 export function emailReady() {
   return !!(
     (process.env.AZURE_COMMUNICATION_ENDPOINT ||
@@ -31,6 +33,19 @@ export async function sendEmail(
       recipients: { to: [{ address: to }] },
       ...(replyTo && { replyTo: [{ address: replyTo }] }),
       content: { subject, plainText: text, ...(html && { html }) },
+      ...(html?.includes(`src="cid:${emailLogoId}"`) && {
+        attachments: [
+          {
+            name: "reunite-now.png",
+            contentType: "image/png",
+            contentId: emailLogoId,
+            contentInBase64: await readFile(
+              "server/data/email-logo.png",
+              "base64",
+            ),
+          },
+        ],
+      }),
     },
     { operationId },
   );

@@ -66,6 +66,15 @@ test("HTML and plain text email carry identical credentials, an explicit link an
   for (const part of [text, html]) {
     assert.ok(part.includes(grouped));
     assert.match(part, /15 minutes/);
+    const instructions = part.slice(part.indexOf(token) + token.length);
+    assert.match(
+      instructions,
+      /If the link doesn’t work, use this sign in code[\s\S]+Log in[\s\S]+Email me a sign-in link[\s\S]+Enter a sign-in code[\s\S]+Confirm sign-in/,
+    );
+    assert.ok(
+      instructions.indexOf(grouped) >
+        instructions.indexOf("Enter a sign-in code"),
+    );
   }
   assert.ok(text.includes(url) && text.includes(manual));
   const targets = [...html.matchAll(/href="([^"]+)"/g)].map((m) =>
@@ -120,6 +129,16 @@ test("Azure mail submission preserves both formats and reports acceptance and pr
     plainText: body.text,
     html: body.html,
   });
+  const [logo] = message.attachments ?? [];
+  assert.ok(
+    logo?.contentId && body.html.includes(`src="cid:${logo.contentId}"`),
+  );
+  assert.equal(logo.contentType, "image/png");
+  assert.ok(
+    Buffer.from(logo.contentInBase64, "base64")
+      .subarray(1, 4)
+      .equals(Buffer.from("PNG")),
+  );
   status = "Failed";
   await assert.rejects(
     sendEmail(
@@ -157,6 +176,116 @@ test("Azure mail submission preserves both formats and reports acceptance and pr
       body.html,
     ),
     /not configured/,
+  );
+});
+
+test("only a committed first signature queues a private, retryable receipt", async (t) => {
+  for (const key of [
+    "DATABASE_URL",
+    "DATABASE_URL_EU",
+    "DATABASE_URL_US",
+    "EMAIL_FROM",
+  ])
+    assert.ok(
+      !process.env[key],
+      "Use an isolated fixture without real delivery",
+    );
+  process.env.TEST_DB = "1";
+  process.env.PORT = "0";
+  const { server } = await import("../server/index");
+  const { db, closeDb } = await import("../server/storage/db");
+  const { deliverSignatureReceipts } =
+    await import("../server/jobs/signature-receipts");
+  t.after(async () => {
+    await new Promise<void>((done) => server.close(() => done()));
+    await closeDb();
+  });
+  if (!server.listening) await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  const base = "http://127.0.0.1:" + address.port;
+  const recipient = "signer@example.test";
+  await db.query("INSERT INTO users(id,email) VALUES('fixture',$1)", [
+    recipient,
+  ]);
+  const session = randomUUID();
+  await db.query(
+    "INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,'fixture',now()+interval '1 hour')",
+    [createHash("sha256").update(session).digest("hex")],
+  );
+  const profile = {
+    name: "Fixture signer",
+    country: "Sweden",
+    legalStatus: "Other",
+    personallyInvolved: false,
+    signed: true,
+    publicConsent: true,
+    listSignature: true,
+    adultConsent: true,
+    reminders: false,
+    reminderEmails: ["alternate@example.test"],
+    cases: [],
+  };
+  const save = (data: typeof profile) =>
+    fetch(base + "/api/me/profile", {
+      method: "PUT",
+      headers: {
+        Origin: "http://127.0.0.1:5173",
+        Cookie: "rn_session=" + session,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+  const operations: string[] = [];
+  let reject = true;
+  const send: typeof sendEmail = async (
+    to,
+    subject,
+    text,
+    key,
+    _reply,
+    html,
+  ) => {
+    assert.equal(to, recipient);
+    assert.match(subject, /signature is confirmed/);
+    for (const part of [text, html!]) {
+      assert.match(part, /signature has been added/);
+      assert.doesNotMatch(part, /sign again|subscription to updates|&nearr;/i);
+      assert.ok(
+        !part.includes(profile.name) &&
+          !part.includes("alternate@example.test"),
+      );
+    }
+    assert.match(html!, />See the signature map<\/a>/);
+    operations.push(key);
+    if (reject) throw Error("synthetic delivery error");
+    return { id: "accepted" };
+  };
+  assert.equal((await save({ ...profile, signed: false })).status, 400);
+  await deliverSignatureReceipts(base, send);
+  assert.equal(operations.length, 0);
+  assert.deepEqual(
+    (await Promise.all([save(profile), save(profile)])).map((r) => r.status),
+    [200, 200],
+  );
+  await deliverSignatureReceipts(base, send);
+  assert.equal(operations.length, 1);
+  assert.equal((await db.query("SELECT user_id FROM profiles")).rows.length, 1);
+  reject = false;
+  await deliverSignatureReceipts(base, send);
+  assert.equal(operations.length, 1, "failed delivery backs off");
+  await db.query("UPDATE signature_receipts SET next_attempt_at=now()");
+  await Promise.all([
+    deliverSignatureReceipts(base, send),
+    deliverSignatureReceipts(base, send),
+  ]);
+  assert.deepEqual(operations, ["signature/fixture", "signature/fixture"]);
+  assert.equal((await save(profile)).status, 200);
+  await deliverSignatureReceipts(base, send);
+  assert.equal(
+    operations.length,
+    2,
+    "later edits do not queue another receipt",
   );
 });
 
@@ -256,6 +385,27 @@ test("email sign-in server, end to end", { timeout: 100000 }, async (t) => {
       secrets.push(token, devCode);
       return { url, code: devCode, ref, token };
     }
+    // Break the fixture log path before any request can queue a background mkdir.
+    await t.test(
+      "pre-deployment links work without a reference even when diagnostic storage fails",
+      async () => {
+        await rename(logs, logs + "-saved");
+        await writeFile(logs, "simulate an unavailable directory");
+        try {
+          assert.equal((await post("verify", { token: legacy })).status, 200);
+          for (
+            let i = 0;
+            i < 50 && !stderr.includes("diagnostics unavailable");
+            i++
+          )
+            await delay(20);
+          assert.match(stderr, /diagnostics unavailable/);
+        } finally {
+          await rm(logs);
+          await rename(logs + "-saved", logs);
+        }
+      },
+    );
     let firstRef = "";
     await t.test(
       "link scanners cannot redeem links; stripped fragments recover with a code on another device",
@@ -281,26 +431,6 @@ test("email sign-in server, end to end", { timeout: 100000 }, async (t) => {
         assert.equal(me.user.email, "new@example.test");
         assert.equal(me.profile, null);
         assert.equal((await post("verify", { token })).status, 400);
-      },
-    );
-    await t.test(
-      "pre-deployment links work without a reference even when diagnostic storage fails",
-      async () => {
-        await rename(logs, logs + "-saved");
-        await writeFile(logs, "simulate an unavailable directory");
-        try {
-          assert.equal((await post("verify", { token: legacy })).status, 200);
-          for (
-            let i = 0;
-            i < 50 && !stderr.includes("diagnostics unavailable");
-            i++
-          )
-            await delay(20);
-          assert.match(stderr, /diagnostics unavailable/);
-        } finally {
-          await rm(logs);
-          await rename(logs + "-saved", logs);
-        }
       },
     );
     await t.test(

@@ -58,6 +58,7 @@ import {
   newSignInCode,
   tokenFromCode,
   signInMessage,
+  signInSubject,
 } from "./email/signin-message";
 import {
   emailTrace,
@@ -74,6 +75,7 @@ import {
 import { publicStoryRoutes } from "./stories/public-routes";
 import { canonicalHost } from "./http/canonical";
 import { sendReminders } from "./jobs/reminders";
+import { deliverSignatureReceipts } from "./jobs/signature-receipts";
 import { createDemoData, demoEnabled } from "./demo/fixtures";
 import {
   consentVersion,
@@ -457,7 +459,7 @@ app.post("/api/auth/email", authLimit, async (req, res) => {
     );
     const delivery = await sendEmail(
       email,
-      "Your Reunite Now sign-in link",
+      signInSubject,
       body.text,
       `signin/${hash(raw)}`,
       undefined,
@@ -767,10 +769,22 @@ app.put(
     data.cases = data.cases.map((c) => ({ ...c, updatedAt: now }));
     const profileValues = [res.locals.user.id, JSON.stringify(data)];
     if (data.listSignature === true) {
-      await db.query(
-        `INSERT INTO profiles(user_id,data,consent_version) VALUES($1,$2,$3) ON CONFLICT(user_id) DO UPDATE SET data=EXCLUDED.data,updated_at=now()`,
-        [...profileValues, consentVersion],
-      );
+      await transaction(async (q) => {
+        const inserted = await q.query(
+          "INSERT INTO profiles(user_id,data,consent_version) VALUES($1,$2,$3) ON CONFLICT(user_id) DO NOTHING RETURNING user_id",
+          [...profileValues, consentVersion],
+        );
+        if (!inserted.rows.length) {
+          await q.query(
+            "UPDATE profiles SET data=$2,updated_at=now() WHERE user_id=$1",
+            profileValues,
+          );
+        } else if (res.locals.user.email) {
+          await q.query("INSERT INTO signature_receipts(user_id) VALUES($1)", [
+            res.locals.user.id,
+          ]);
+        }
+      });
     } else {
       // Older clients can update a signature without resending its publication choice.
       const updated = await db.query(
@@ -1245,3 +1259,18 @@ export const server = app.listen(
   () =>
     console.log(`Reunite Now API ready on port ${process.env.PORT || 3001}`),
 );
+if (emailReady()) {
+  let busy = false;
+  const timer = setInterval(async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      await deliverSignatureReceipts(appUrl);
+    } catch {
+      console.error("Petition confirmation worker failed");
+    } finally {
+      busy = false;
+    }
+  }, 15_000).unref();
+  server.once("close", () => clearInterval(timer));
+}
